@@ -1,8 +1,11 @@
 package dev.frozenmilk.sinister.sloth
 
+import com.android.build.api.artifact.ScopedArtifact
 import com.android.build.api.variant.AndroidComponentsExtension
+import com.android.build.api.variant.ScopedArtifacts
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import java.util.Locale
 
 private const val DEX_BASE_NAME_CONVENTION = "sloth_intermediate"
 private const val BUNDLE_BASE_NAME_CONVENTION = "to_load"
@@ -16,6 +19,31 @@ class Load : Plugin<Project> {
 		val adb = androidComponents.sdkComponents.adb
 
 		val settings = project.extensions.create("load", LoadSettings::class.java)
+
+		androidComponents.onVariants { variant ->
+			val capVariant = variant.name.replaceFirstChar {
+				if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString()
+			}
+			val generateClassList = project.tasks.register(
+				"generateSlothClassList$capVariant",
+				GenerateSlothClassList::class.java,
+			) { task ->
+				task.group = "build"
+			}
+
+			variant.artifacts.forScope(ScopedArtifacts.Scope.PROJECT)
+				.use(generateClassList)
+				.toGet(
+					ScopedArtifact.CLASSES,
+					GenerateSlothClassList::classJars,
+					GenerateSlothClassList::classDirs,
+				)
+
+			variant.sources.assets?.addGeneratedSourceDirectory(
+				generateClassList,
+				GenerateSlothClassList::outputDir,
+			)
+		}
 
 		val dexSloth = project.tasks.register("dexSloth", DexSloth::class.java) { task ->
 			task.group = "build"

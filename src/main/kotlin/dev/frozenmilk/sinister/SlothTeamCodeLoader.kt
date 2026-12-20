@@ -71,8 +71,7 @@ object SlothTeamCodeLoader : RecursiveFileObserver.Listener {
             val file = DexFile(file.absolutePath)
             try {
                 file.entries().asSequence().filter {
-                    SinisterImpl.teamCodeSearch.determineInclusion(it) //
-                            && SinisterImpl.rootLoader.pinned(it) == null
+                    SinisterImpl.rootLoader.pinned(it) == null
                 }.toList()
             } finally {
                 file.close()
@@ -100,6 +99,7 @@ object SlothTeamCodeLoader : RecursiveFileObserver.Listener {
         // it locks down to only teamcode classes
         // and will not load pinned classes from itself
         val classes = checkNotNull(classes(file)) { "Unable to open DexFile $file" }
+        SinisterImpl.registerTeamCodeClasses(classes)
         val loader = SlothClassLoader(
             file.absolutePath,
             "", // TODO

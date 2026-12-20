@@ -18,7 +18,9 @@ import dev.frozenmilk.sinister.targeting.FullSearch
 import dev.frozenmilk.sinister.targeting.SearchTarget
 import dev.frozenmilk.util.graph.emitGraph
 import org.firstinspires.ftc.robotcore.internal.system.AppAliveNotifier
+import java.io.FileNotFoundException
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.function.Consumer
@@ -33,7 +35,32 @@ object SinisterImpl : Sinister {
     private val rootSearch = FullSearch()
     val teamCodeSearch =
         SearchTarget(SearchTarget.Inclusion.EXCLUDE).apply { include("org.firstinspires.ftc.teamcode") }
+    private val teamCodeClassNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
     val rootLoader = RootClassLoader(this.javaClass.classLoader!!)
+
+    fun isTeamCodeClass(className: String): Boolean =
+        teamCodeSearch.determineInclusion(className) || className in teamCodeClassNames
+
+    fun registerTeamCodeClasses(classNames: Collection<String>) {
+        teamCodeClassNames.addAll(classNames)
+        rootLoader.excludeClasses(classNames)
+    }
+
+    private fun loadTeamCodeClassList(context: Context) {
+        try {
+            val entries = context.assets.open(TEAMCODE_CLASSES_ASSET).bufferedReader().useLines { lines ->
+                lines.map { it.trim() }.filter { it.isNotEmpty() }.toList()
+            }
+            registerTeamCodeClasses(entries)
+            RobotLog.vv(TAG, "loaded ${entries.size} TeamCode class entries from $TEAMCODE_CLASSES_ASSET")
+        } catch (_: FileNotFoundException) {
+            RobotLog.vv(TAG, "$TEAMCODE_CLASSES_ASSET not found; falling back to org.firstinspires.ftc.teamcode")
+        } catch (e: Throwable) {
+            RobotLog.ee(TAG, e, "failed to read $TEAMCODE_CLASSES_ASSET; falling back to org.firstinspires.ftc.teamcode")
+        }
+    }
+
+    private const val TEAMCODE_CLASSES_ASSET = "sloth_teamcode_classes.txt"
     lateinit var ignoredClasses: List<String>
         private set
     private lateinit var scanners: Set<Scanner>
@@ -70,6 +97,7 @@ ref: ${SlothBuildMetaData.gitRef}
                 RobotLog.vv(TAG, "notifying that app is alive")
                 AppAliveNotifier.getInstance().notifyAppAlive()
             }, 0, 5, TimeUnit.SECONDS)
+            loadTeamCodeClassList(context)
             val rootFile = DexFile(context.packageCodePath)
             selfBoot(rootFile)
             rootFile.close()
@@ -107,7 +135,7 @@ ref: ${SlothBuildMetaData.gitRef}
         val teamCodeClasses = mutableListOf<String>()
         allClasses.forEach { cls ->
             if (cls.inheritsAnnotation(Pinned::class.java) //
-                || !teamCodeSearch.determineInclusion(cls.name)
+                || !isTeamCodeClass(cls.name)
             ) rootClasses.add(cls)
             else teamCodeClasses.add(cls.name)
         }
@@ -429,7 +457,7 @@ ref: ${SlothBuildMetaData.gitRef}
                         val ignorableLoadingError =
                             err is NoClassDefFoundError //
                                     && err.cause is ClassNotFoundException //
-                                    && !teamCodeSearch.determineInclusion(cls.name)
+                                    && !isTeamCodeClass(cls.name)
 
                         if (!ignorableLoadingError) {
                             RobotLog.ee(TAG, err, "$scanner failed to scan $cls")
@@ -496,7 +524,7 @@ ref: ${SlothBuildMetaData.gitRef}
                             val ignorableLoadingError =
                                 err is NoClassDefFoundError
                                         && err.cause is ClassNotFoundException
-                                        && !teamCodeSearch.determineInclusion(cls.name)
+                                        && !isTeamCodeClass(cls.name)
 
                             if (!ignorableLoadingError) {
                                 RobotLog.ee(TAG, err, "$scanner failed to unload $cls")

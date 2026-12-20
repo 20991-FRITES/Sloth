@@ -46,8 +46,9 @@ Sloth has some major improvements over its predecessor,
    Configuration (`@Config`) and OpModes.
 
 There are some precautions to take when using Sloth:
-1. Sloth will only dynamically hot reload classes in the
-   `org.firstinspires.ftc.teamcode` package (and subpackages).
+1. Sloth dynamically hot reloads all non-`@Pinned` classes compiled in
+   `TeamCode` (falling back to the `org.firstinspires.ftc.teamcode` package if
+   built without the updated `Load` plugin).
 2. It is possible to upload code that compiles, but does not work when hot
    reloaded due to:
    - Installing or changing libraries.
