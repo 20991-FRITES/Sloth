@@ -4,6 +4,8 @@
 <img src="https://repo.dairy.foundation/api/badge/latest/releases/dev/frozenmilk/sinister/Sloth?color=40c14a&name=Sloth" />
 </a>
 
+[![](https://jitpack.io/v/20991-FRITES/Sloth.svg)](https://jitpack.io/#20991-FRITES/Sloth)
+
 Sloth is the fastest hot code reload library for FTC.
 
 Hot reloading involves sending only your teamcode to the robot when you make a
