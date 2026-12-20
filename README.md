@@ -47,7 +47,7 @@ Sloth has some major improvements over its predecessor,
 
 There are some precautions to take when using Sloth:
 1. Sloth will only dynamically hot reload classes in the
-   `org.firsinspires.ftc.teamcode` package (and subpackages).
+   `org.firstinspires.ftc.teamcode` package (and subpackages).
 2. It is possible to upload code that compiles, but does not work when hot
    reloaded due to:
    - Installing or changing libraries.

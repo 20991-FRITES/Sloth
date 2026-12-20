@@ -46,7 +46,7 @@ abstract class DeploySloth @Inject constructor(private var execOperations: ExecO
                 it.commandLine(
                     getAdbExecutable().get().asFile.absolutePath,
                     "shell",
-                    "test ! -f ${getDeployLocation().get()}/lock",
+                    "test ! -f ${getDeployLocation().get()}/sloth.lock",
                 )
                 it.isIgnoreExitValue = true
                 it.errorOutput = stdErr
@@ -86,7 +86,7 @@ abstract class DeploySloth @Inject constructor(private var execOperations: ExecO
                     it.commandLine(
                         getAdbExecutable().get().asFile.absolutePath,
                         "shell",
-                        "test ! -f ${getDeployLocation().get()}/lock",
+                        "test ! -f ${getDeployLocation().get()}/sloth.lock",
                     )
                     it.isIgnoreExitValue = true
                     it.errorOutput = stdErr

@@ -295,7 +295,10 @@ object ConfigurationTypeScanner : Scanner, OnCreateEventLoop {
                 displayNamesMap[deviceFlavor]?.get(deviceType.name)
             if (tagAssociatedWithDuplicateDisplayName != null && xmlTag != tagAssociatedWithDuplicateDisplayName) {
                 reportConfigurationError(
-                    "the display name \"%s\" is already registered with the XML " + "tag \"%s\", and cannot be registered with the XML tag \"%s\""
+                    "the display name \"%s\" is already registered with the XML " + "tag \"%s\", and cannot be registered with the XML tag \"%s\"",
+                    deviceType.name,
+                    tagAssociatedWithDuplicateDisplayName,
+                    xmlTag,
                 )
             }
         } else {
